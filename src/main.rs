@@ -56,7 +56,20 @@ fn main() {
             println!("Tasks Saved Successfully✔️");
         },
         Commands::List => {
-            
+            let tasks = load_tasks();
+            if tasks.is_empty(){
+                println!("No tasks yet! Add one using `cargo run -- add \"task description\"` ")
+            }else{
+                println!("Your Tasks🎯:");
+                for task in tasks{
+                    println!(
+                        "[{}] {}-{}",
+                        task.id,
+                        if task.done {"✔️"} else{"❌"},
+                        task.description
+                    );
+                }
+            }
         },
     }
 }
