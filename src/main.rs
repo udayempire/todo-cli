@@ -21,6 +21,8 @@ struct Cli {
 enum Commands {
     /// Adds a new task
     Add { description: String },
+    /// Edit a task
+    Edit { id:u32, description: String },
     /// Lists all your current tasks
     List,
     /// Mark any of your task as done
@@ -69,6 +71,21 @@ fn add_tasks(description: String) {
     tasks.push(new_tasks);
     save_tasks(&tasks).expect("Failed to save tasks");
     println!("Tasks Saved Successfully✔️");
+}
+
+fn edit_tasks(id:u32, description: String){
+    let mut tasks = load_tasks();
+    if tasks.is_empty() {
+        println!("No tasks yet! Add one using `cargo run -- add \"task description\"` ")
+    }else{
+        if let Some(task) = tasks.iter_mut().find(|task|task.id == id){
+            task.description = description.clone();
+            save_tasks(&tasks).expect("Failed to save tasks");
+            println!("Successfully updated task #{} to {}",id,description)
+        }else{
+            println!("Failed to edit task")
+        }
+    }
 }
 
 fn list_tasks() {
@@ -145,6 +162,7 @@ fn main() {
     let cli = Cli::parse();
     match cli.command {
         Commands::Add { description } => add_tasks(description),
+        Commands::Edit { id, description } => edit_tasks(id, description),
         Commands::List => list_tasks(),
         Commands::MarkDone { id } => mark_done(id),
         Commands::ClearDone => clear_done(),
