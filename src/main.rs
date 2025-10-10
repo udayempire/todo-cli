@@ -27,6 +27,8 @@ enum Commands {
     MarkDone { id: u32 },
     /// Delete a task by ID
     Delete { id: u32 },
+    /// clears all the done tasks
+    ClearDone
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -86,6 +88,25 @@ fn list_tasks() {
     }
 }
 
+fn clear_done(){
+    let mut tasks = load_tasks();
+    if tasks.is_empty() {
+        println!("No tasks yet! Add one using `cargo run -- add \"task description\"` ")
+    } else{
+        let len_before = tasks.len();
+        tasks.retain(|task| task.done == false );
+        if tasks.len() < len_before {
+            for (i , task) in tasks.iter_mut().enumerate(){
+                task.id = (i+1) as u32;
+            }
+            save_tasks(&tasks).expect("failed to remove tasks");
+            println!("cleared all the completed tasks")
+        }else{
+            println!("No tasks to clear")
+        }
+    }
+}
+
 fn mark_done(id: u32) {
     let mut tasks = load_tasks();
     if tasks.is_empty() {
@@ -126,6 +147,7 @@ fn main() {
         Commands::Add { description } => add_tasks(description),
         Commands::List => list_tasks(),
         Commands::MarkDone { id } => mark_done(id),
+        Commands::ClearDone => clear_done(),
         Commands::Delete { id } => delete_tasks(id),
     }
 }
