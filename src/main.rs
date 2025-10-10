@@ -4,6 +4,12 @@ use std::fs::File;
 use std::io::Write;
 
 #[derive(Parser)]
+#[command(
+    name = "todo_cli",
+    version = "1.0",
+    author = "UE",
+    about = "🦀 A simple CLI to manage daily tasks"
+)]
 struct Cli {
     #[command(subcommand)] // tells clap that this field is a subcommand
     command: Commands,
@@ -17,6 +23,8 @@ enum Commands {
     List,
     /// Mark any of your task as done
     MarkDone { id: u32 },
+    /// Delete a task by ID
+    Delete { id: u32 }
 }
 
 #[derive(Serialize, Deserialize, Debug)]
@@ -86,6 +94,21 @@ fn main() {
                     println!("Task #{} marked as done!✔️",id)
                 }else{
                     println!("task with ID {} not found", id)
+                }
+            }
+        }
+        Commands::Delete { id } =>{
+            let mut tasks = load_tasks();
+            if tasks.is_empty(){
+                println!("No tasks found to delete !")
+            } else {
+                let len_before = tasks.len();
+                tasks.retain(|task| task.id != id);
+                if tasks.len() < len_before{
+                    save_tasks(&tasks).expect("Failed to delete task");
+                    println!("Deleted task # {}",id);
+                }else{
+                    println!("Task with ID {} not found!",id)
                 }
             }
         }
