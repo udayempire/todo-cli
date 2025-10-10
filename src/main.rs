@@ -19,17 +19,17 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Commands {
-    /// Adds a new task
+    /// add <description> - Adds a new task
     Add { description: String },
-    /// Edit a task
+    /// edit <id> <new_description> - Edit a task 
     Edit { id:u32, description: String },
-    /// Lists all your current tasks
+    /// list - Lists all your current tasks
     List,
-    /// Mark any of your task as done
+    /// mark-done <id> - Mark any of your task as done
     MarkDone { id: u32 },
-    /// Delete a task by ID
+    /// delete <id> - Delete a task by ID
     Delete { id: u32 },
-    /// clears all the done tasks
+    /// clear-done - clears all the completed tasks
     ClearDone
 }
 
