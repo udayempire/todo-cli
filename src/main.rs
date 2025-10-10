@@ -3,6 +3,7 @@ use colored::*;
 use serde::{Deserialize, Serialize};
 use std::fs::File;
 use std::io::Write;
+use chrono::{DateTime, Local};
 
 #[derive(Parser)]
 #[command(
@@ -33,6 +34,7 @@ struct Task {
     id: u32,
     description: String,
     done: bool,
+    created_at: DateTime<Local>
 }
 //file-> JSON-> Vec<Task>
 fn load_tasks() -> Vec<Task> {
@@ -60,6 +62,7 @@ fn add_tasks(description: String) {
         id: { tasks.len() as u32 } + 1,
         description,
         done: false,
+        created_at: Local::now()
     };
     tasks.push(new_tasks);
     save_tasks(&tasks).expect("Failed to save tasks");
@@ -77,7 +80,7 @@ fn list_tasks() {
                 "[{}] {} {}",
                 task.id.to_string().yellow(),
                 if task.done { "✔️ " } else { "❌" },
-                task.description
+                task.description,
             );
         }
     }
